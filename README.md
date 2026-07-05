@@ -74,4 +74,4 @@ If anything is unclear in your environment, start by opening the notebooks above
 SpaCSDI: Cross-slice Deconvolution and Integration in Multi-sample Spatial Transcriptomics
 
 ## Contact
-If you have any questions, please contact huanglin212@aliyun.com and minwenwen@ynu.edu.cn
+If you have any questions, please contact huanglin212@aliyun.com and minwenwen@ynu.edu.cn.

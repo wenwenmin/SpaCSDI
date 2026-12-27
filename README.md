@@ -71,7 +71,7 @@ Visualizations of comparative results (e.g., on DLPFC) are demonstrated in evalu
 If anything is unclear in your environment, start by opening the notebooks above and running the cells step by step to reproduce the pipeline.
 ## Citing
 
-SpaCSDI: Cross-slice Deconvolution and Integration in Multi-sample Spatial Transcriptomics
+SpaCSDI reveals cancer and developmental progression through cross slice deconvolution in spatial transcriptomics
 
 ## Contact
 If you have any questions, please contact huanglin212@aliyun.com and minwenwen@ynu.edu.cn.

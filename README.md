@@ -1,77 +1,136 @@
 # SpaCSDI
 
-We introduce SpaCSDI (Cross-slice Deconvolution and Integration), a unified end-to-end framework that simultaneously performs cell-type deconvolution, cross-slice alignment, spatial domain identification, and expression denoising within a shared latent representation space. SpaCSDI employs a dual-graph encoder that couples local spatial topology with global transcriptional similarity and integrates self-supervised, contrastive, and adversarial learning to enhance cross-slice consistency while preserving biological interpretability, whereas supervised signals further guide accurate inference of cell-type composition and spatial domains.
-![(Variational)](fig1.png)
+We introduce SpaCSDI (Cross-slice Deconvolution and Integration), a unified end-to-end framework that simultaneously performs cell-type deconvolution, cross-slice alignment, spatial-domain identification, and gene expression denoising within a shared latent representation space. SpaCSDI employs a dual-graph encoder that couples local spatial topology with global transcriptional similarity and integrates self-supervised, contrastive, and adversarial learning to enhance cross-slice consistency while preserving biological heterogeneity. Supervised signals further guide the inference of cell-type proportions and spatial domains.
 
+![Overview of the SpaCSDI framework](fig1.png)
 
 ## System environment
-To run `SpaCSDI`, you need to install [PyTorch](https://pytorch.org) with GPU support first. The environment supporting SpaCSDI and baseline models is specified in the `requirements.txt` file.
 
-## Datasets
-The publicly available  datasets were used in this study. You can download them from [Zenodo](https://zenodo.org/records/17539983)
+The experiments reported in the manuscript were conducted using Python 3.9 and PyTorch 1.12.1.
+
+To run `SpaCSDI` with GPU acceleration, install [PyTorch](https://pytorch.org) with CUDA support first. The dependencies used for SpaCSDI and the baseline methods are listed in the [requirements.txt](requirements.txt) file.
+
+## Datasets and experimental results
+
+The processed spatial transcriptomics datasets and associated reference data used in this study are publicly available on [Zenodo](https://doi.org/10.5281/zenodo.25274603).
+
+The collection includes six datasets:
+
+- Human colorectal cancer (CRC)
+- Human HER2-positive breast cancer (HER2ST)
+- Developing human heart (HDH)
+- Human dorsolateral prefrontal cortex (DLPFC)
+- Simulated multi-slice spatial transcriptomics data
+- Mouse liver spatial transcriptomics data
+
+Model predictions and latent embeddings are available on [Zenodo (Version 1)](https://doi.org/10.5281/zenodo.25324114). These results include predicted cell-type proportions, spatial-domain prediction scores, and predicted spatial-domain labels, where applicable.
+
+Numerical source data for Figs. 2E, 3B, 4D, 5D, and 6D are provided in `Supplementary_Data_1.xlsx` on [Zenodo (Version 2)](https://doi.org/10.5281/zenodo.25710831).
+
+The archived source code for SpaCSDI is available on [Zenodo](https://doi.org/10.5281/zenodo.25271507).
 
 ## Run SpaCSDI models
 
 ### Quick Start
 
-This section provides a minimal end-to-end guide to reproduce the pipeline locally.
+This section provides a step-by-step guide to running SpaCSDI locally.
 
-1. **Set up the environment**  
-   Install the required dependencies (see `requirements.txt` or your preferred environment file).
+1. **Set up the environment**
 
-   **Example (conda):**
+   Clone the repository and create a Python environment.
+
    ```bash
-   conda create -n spacsdI python=3.10 -y
+   git clone https://github.com/wenwenmin/SpaCSDI.git
+   cd SpaCSDI
+   conda create -n spacsdI python=3.9 -y
    conda activate spacsdI
+   ```
+
+   Install PyTorch 1.12.1 with the appropriate CUDA support for your system, following the [PyTorch installation instructions](https://pytorch.org/get-started/previous-versions/).
+
+   Install the remaining dependencies.
+
+   ```bash
    pip install -r requirements.txt
+   ```
 
-2. **Get the data**  
-   Download the datasets from the data repository and place them under the `datasets/` directory.
+2. **Get the data**
 
-   **Directory layout (example):**
+   Download the processed datasets and associated reference data from [Zenodo](https://doi.org/10.5281/zenodo.25274603). Extract the required files and place them in a local directory, such as `datasets/`.
+
+   The following example shows the repository structure and the suggested location for the downloaded data.
+
    ```text
-   project-root/
+   SpaCSDI/
+   ├── README.md
+   ├── requirements.txt
+   ├── fig1.png
    ├── datasets/
-   │   └── ...                # place downloaded data here
-   ├── Baseline/
-   ├── notebooks/
-   └── main_code.py
+   │   └── ...                    # Place downloaded data here
+   └── SpaCSDI_GitHub/
+       ├── Baselines/
+       ├── model/
+       │   ├── dataset.py
+       │   └── ...
+       ├── data_prepare.ipynb
+       ├── Run_Simulated_data.ipynb
+       ├── evaluate_DLPFC.ipynb
+       └── main_code.py
+   ```
 
-3. **Prepare simulated and intermediate data**  
+3. **Prepare simulated and intermediate data**
 
-Use the provided notebook data_prepare.ipynb and the script dataset.py to generate the simulated datasets and all intermediate files.
+   Refer to the provided notebook [data_prepare.ipynb](SpaCSDI_GitHub/data_prepare.ipynb) and script [dataset.py](SpaCSDI_GitHub/model/dataset.py) for data preprocessing, simulated data generation, and intermediate file preparation.
 
+   Update the input and output paths according to your local directory structure before running the corresponding preprocessing steps.
 
-4. **Configure paths**  
-Update any dataset/file paths in `main_code.py` to match your local setup.
+4. **Configure paths**
 
-   ```python
-   # in main_code.py
-   DATA_ROOT = "datasets/..."   # adjust to your local paths
-   OUTPUT_DIR = "outputs/..."
+   Update the dataset and output paths in [main_code.py](SpaCSDI_GitHub/main_code.py) to match your local setup.
+
+   In particular, configure the following paths for the cell-type deconvolution and spatial-domain identification tasks:
+
+   - The input tissue sections specified in `files`.
+   - The intermediate data files loaded using `ad.read_h5ad()`.
+   - The output directory specified by `outdir`.
+
 5. **Run the experiment**
 
-Execute main_code.py to start the experiment.
+   Navigate to the `SpaCSDI_GitHub` directory and execute `main_code.py`.
 
+   ```bash
+   cd SpaCSDI_GitHub
+   python main_code.py
+   ```
+
+   The prediction results and trained model parameters are saved in the specified output directories.
 
 ## Helpful References
 
-1.**End-to-end example**
+1. **End-to-end example**
 
-See Run_Simulated_data.ipynb for a runnable example and expected outputs.
+   See [Run_Simulated_data.ipynb](SpaCSDI_GitHub/Run_Simulated_data.ipynb) for an example of running SpaCSDI on simulated spatial transcriptomics data.
 
-2.**Baselines**
+2. **Baselines**
 
-A summary of the baseline methods mentioned in the paper is provided in the Baseline/ folder.
+   The baseline methods used for comparison in the manuscript are provided in the [Baselines](SpaCSDI_GitHub/Baselines/) directory.
 
-3.**Evaluation demo**
+3. **Evaluation demo**
 
-Visualizations of comparative results (e.g., on DLPFC) are demonstrated in evaluate_DLPFC.ipynb.
+   Comparative analyses and visualizations using the DLPFC dataset are demonstrated in [evaluate_DLPFC.ipynb](SpaCSDI_GitHub/evaluate_DLPFC.ipynb).
 
-If anything is unclear in your environment, start by opening the notebooks above and running the cells step by step to reproduce the pipeline.
+The notebooks can be executed step by step to examine the input data, intermediate results, and model outputs.
+
 ## Citing
 
-SpaCSDI reveals cancer and developmental progression through cross slice deconvolution in spatial transcriptomics
+If you use SpaCSDI in your research, please cite the following work:
+
+**SpaCSDI reveals cancer and developmental progression through cross slice deconvolution in spatial transcriptomics**
+
+Lin Huang, Fangfang Zhu, Yi Xiong, Lihua Zhang, and Wenwen Min.
+
+The archived source code is available at [https://doi.org/10.5281/zenodo.25271507](https://doi.org/10.5281/zenodo.25271507).
 
 ## Contact
-If you have any questions, please contact huanglin212@aliyun.com and minwenwen@ynu.edu.cn.
+
+If you have any questions, please contact [huanglin212@aliyun.com](mailto:huanglin212@aliyun.com) and [minwenwen@ynu.edu.cn](mailto:minwenwen@ynu.edu.cn).
